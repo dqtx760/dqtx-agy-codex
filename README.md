@@ -15,7 +15,19 @@
 1. **PowerShell 后台卡死**：直接把任务作为参数传给 `codex exec`，在非交互后台任务里会停在 `Reading additional input from stdin...` 一直挂起；
 2. **非 Git 目录报错**：在桌面或普通文件夹跑任务会被默认的 Git 仓库检查拦截。
 
-`dqtx-agy-codex` 把这套调用封装成标准 Skill 和零依赖 Python 包装脚本，让你在 Antigravity 对话里直接说一句 **“让 Codex 去做这个”**，就能稳定调度本机 Codex CLI 完成任务并把结果带回来。
+`dqtx-agy-codex` 参照 `team-mode` 分工模式封装了标准 Skill 和零依赖 Python 包装脚本：由 **Antigravity 作为主控 Agent** 负责拆解任务、划定写入边界并做最终验收；**Codex CLI** 按角色（`explorer` / `executor` / `reviewer` / `expert` / `image`）在隔离环境中独立执行并回传结果，生图与执行默认使用本机配置的 `gpt-6-luna` 模型。
+
+---
+
+## 团队分工模式（Team Mode）
+
+| 角色 (`--role`) | 默认沙箱 | 职责定位 |
+| :--- | :--- | :--- |
+| `explorer` | `read-only` | 侦察兵：大型代码库摸底、定位关键路径与线索 |
+| `executor` | `workspace-write` | 执行者：按明确文件归属独立编写代码、补测试 |
+| `reviewer` | `read-only` | 独立审查官：保持客观中立视角检查缺陷与风险 |
+| `expert` | `workspace-write` | 专家顾问：处理复杂架构决策、疑难排错或自动化 |
+| `image` | `workspace-write` | 生图专员：默认调用 `gpt-6-luna` 内置生图工具落盘图片 |
 
 ---
 
@@ -65,12 +77,18 @@ git clone https://github.com/dqtx760/dqtx-agy-codex.git ~/.agents/skills/dqtx-ag
 
 ```powershell
 # Windows (PowerShell)
-py -3 -X utf8 scripts/invoke_codex.py --cwd "D:\your\project" --sandbox workspace-write --prompt "修复登录校验空指针问题"
+py -3 -X utf8 scripts/invoke_codex.py --role executor --cwd "D:\your\project" --prompt "修复登录校验空指针问题"
+
+# 独立审查（只读）
+py -3 -X utf8 scripts/invoke_codex.py --role reviewer --cwd "D:\your\project" --prompt "审查最近改动是否存在边界缺陷"
+
+# 生成图片（默认 GPT 6 Luna）
+py -3 -X utf8 scripts/invoke_codex.py --role image --cwd "C:\Users\Administrator\Desktop" --prompt "生成猫躺在沙发上的图片保存到 cat-on-sofa.png"
 ```
 
 ```bash
 # macOS / Linux
-python3 scripts/invoke_codex.py --cwd "/path/to/project" --sandbox read-only --prompt "审查代码潜在问题"
+python3 scripts/invoke_codex.py --role reviewer --cwd "/path/to/project" --prompt "审查代码潜在问题"
 ```
 
 ### 常用参数
@@ -78,9 +96,10 @@ python3 scripts/invoke_codex.py --cwd "/path/to/project" --sandbox read-only --p
 | 参数 | 说明 | 默认值 |
 | :--- | :--- | :--- |
 | `--prompt` | 派发给 Codex 的任务描述（通过 `stdin` 传入） | 必填 |
+| `--role` | 分配的小队角色（`executor` / `explorer` / `reviewer` / `expert` / `image`） | `executor` |
 | `--cwd` | Codex 执行任务的工作根目录 | `.` |
-| `--sandbox` | 沙箱权限（`read-only` / `workspace-write` / `danger-full-access`） | `workspace-write` |
-| `--model` | 临时覆盖默认模型（不传则使用 `~/.codex/config.toml` 配置） | 默认配置 |
+| `--sandbox` | 可选沙箱覆盖（默认自动匹配对应角色的推荐沙箱） | 按角色自动匹配 |
+| `--model` | 临时覆盖默认模型（不传则使用 `~/.codex/config.toml` 配置，如 `gpt-6-luna`） | 默认配置 |
 | `--output` | 指定最终回复保存路径（不传则自动使用临时文件并打印） | 自动临时文件 |
 
 ## 👨‍💻 关于我
