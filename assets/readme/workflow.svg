@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg"
+     width="1200" height="310" viewBox="0 0 1200 310"
+     role="img" aria-labelledby="wf-title wf-desc">
+  <title id="wf-title">dqtx-agy-codex 跨 Agent 调度流程</title>
+  <desc id="wf-desc">展示 Antigravity 接收用户派单后，通过 invoke_codex.py 以 stdin 管道方式调用本机 codex exec，并在沙箱执行后通过 -o 落盘回收结果。</desc>
+
+  <rect width="1200" height="310" rx="22" fill="#0A0F1A"/>
+  <rect x="1" y="1" width="1198" height="308" rx="21" fill="none" stroke="#1E293B" stroke-width="2"/>
+
+  <text x="48" y="46" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', sans-serif" font-size="24" font-weight="700" fill="#F8FAFC">工作机制：为什么用 stdin 管道不会卡死</text>
+
+  <!-- Step 1 -->
+  <g transform="translate(48 76)">
+    <rect x="0" y="0" width="244" height="190" rx="14" fill="#0F172A" stroke="#334155" stroke-width="1.5"/>
+    <text x="20" y="34" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="16" font-weight="700" fill="#60A5FA">01 · DISPATCH</text>
+    <text x="20" y="68" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', sans-serif" font-size="20" font-weight="700" fill="#F8FAFC">主 Agent 派单</text>
+    <text x="20" y="106" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', sans-serif" font-size="17" fill="#CBD5E1">识别“让 Codex 做”</text>
+    <text x="20" y="134" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', sans-serif" font-size="17" fill="#CBD5E1">确定目标目录与权限</text>
+    <text x="20" y="166" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="16" fill="#94A3B8">read-only / write</text>
+  </g>
+
+  <path d="M300 171 L330 171 M322 164 L330 171 L322 178" stroke="#60A5FA" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- Step 2 -->
+  <g transform="translate(338 76)">
+    <rect x="0" y="0" width="244" height="190" rx="14" fill="#0F172A" stroke="#334155" stroke-width="1.5"/>
+    <text x="20" y="34" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="16" font-weight="700" fill="#38BDF8">02 · STDIN PIPE</text>
+    <text x="20" y="68" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', sans-serif" font-size="20" font-weight="700" fill="#F8FAFC">管道传参防挂起</text>
+    <text x="20" y="106" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="16" fill="#CBD5E1">stdin 写入 prompt</text>
+    <text x="20" y="134" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="16" fill="#CBD5E1">末尾参数传 "-"</text>
+    <text x="20" y="166" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', sans-serif" font-size="16" fill="#94A3B8">写完即 EOF 不阻塞</text>
+  </g>
+
+  <path d="M590 171 L620 171 M612 164 L620 171 L612 178" stroke="#38BDF8" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- Step 3 -->
+  <g transform="translate(628 76)">
+    <rect x="0" y="0" width="244" height="190" rx="14" fill="#0F172A" stroke="#334155" stroke-width="1.5"/>
+    <text x="20" y="34" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="16" font-weight="700" fill="#10B981">03 · CODEX EXEC</text>
+    <text x="20" y="68" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', sans-serif" font-size="20" font-weight="700" fill="#F8FAFC">沙箱独立执行</text>
+    <text x="20" y="106" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="16" fill="#CBD5E1">--skip-git-repo-check</text>
+    <text x="20" y="134" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', sans-serif" font-size="17" fill="#CBD5E1">复用 ~/.codex 登录</text>
+    <text x="20" y="166" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', sans-serif" font-size="16" fill="#94A3B8">支持代码/命令/生图</text>
+  </g>
+
+  <path d="M880 171 L910 171 M902 164 L910 171 L902 178" stroke="#10B981" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- Step 4 -->
+  <g transform="translate(918 76)">
+    <rect x="0" y="0" width="234" height="190" rx="14" fill="#0F172A" stroke="#334155" stroke-width="1.5"/>
+    <text x="20" y="34" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="16" font-weight="700" fill="#FBBF24">04 · COLLECT</text>
+    <text x="20" y="68" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', sans-serif" font-size="20" font-weight="700" fill="#F8FAFC">结果落盘回收</text>
+    <text x="20" y="106" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="16" fill="#CBD5E1">-o last_message.txt</text>
+    <text x="20" y="134" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', sans-serif" font-size="17" fill="#CBD5E1">主 Agent 验收汇报</text>
+    <text x="20" y="166" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="16" fill="#94A3B8">可 resume --last 续聊</text>
+  </g>
+</svg>
