@@ -11,38 +11,53 @@ import sys
 import tempfile
 
 ROLE_CONFIG = {
-    "executor": {
-        "sandbox": "workspace-write",
-        "preamble": (
-            "[Role: Executor] 你正在小队模式下担任独立执行者。仅在授权的工作目录内修改明确指派的目标文件，"
-            "完成后简要汇报修改内容、验证方式与结果，不要改动无关文件。"
-        ),
-    },
     "explorer": {
         "sandbox": "read-only",
+        "model": "gpt-6-luna",
+        "effort": "medium",
+        "service_tier": "fast",
         "preamble": (
-            "[Role: Explorer] 你正在小队模式下担任只读侦察员。仅探索并梳理代码结构、关键符号与问题线索，"
+            "[Role: Explorer] 你正在小队模式下担任只读侦察兵。仅探索并梳理代码结构、关键符号与问题线索，"
             "不要修改任何文件，返回精炼、带文件路径与行号的结构化结论。"
+        ),
+    },
+    "executor": {
+        "sandbox": "workspace-write",
+        "model": "gpt-6-luna",
+        "effort": "xhigh",
+        "service_tier": None,
+        "preamble": (
+            "[Role: Executor] 你正在小队模式下担任施工队（独立执行者）。仅在授权的工作目录内修改明确指派的目标文件，"
+            "完成后简要汇报修改内容、验证方式与结果，不要改动无关文件。"
         ),
     },
     "reviewer": {
         "sandbox": "read-only",
+        "model": "gpt-6.1-sol",
+        "effort": "high",
+        "service_tier": None,
         "preamble": (
-            "[Role: Reviewer] 你正在小队模式下担任独立审查官。请保持客观中立视角检查目标代码或改动，"
+            "[Role: Reviewer] 你正在小队模式下担任质检（独立审查官）。请保持客观中立视角检查目标代码或改动，"
             "重点排查逻辑缺陷、边界条件、安全与性能隐患，按严重程度列出问题与改进建议。"
         ),
     },
     "expert": {
         "sandbox": "workspace-write",
+        "model": None,
+        "effort": None,
+        "service_tier": None,
         "preamble": (
-            "[Role: ExpertAdvisor] 你正在小队模式下担任专家顾问。针对复杂架构决策、疑难故障或专项自动化任务，"
+            "[Role: ExpertAdvisor] 你正在小队模式下担任外援专家。针对复杂架构决策、疑难故障或专项自动化任务，"
             "独立给出可落地的方案或直接完成验证后的交付。"
         ),
     },
     "image": {
         "sandbox": "workspace-write",
+        "model": None,
+        "effort": None,
+        "service_tier": None,
         "preamble": (
-            "[Role: ImageGenerator] 你正在小队模式下担任生图专员（默认使用 Codex 当前配置的 GPT 6 Luna 模型）。"
+            "[Role: ImageGenerator] 你正在小队模式下担任生图专员（使用 Codex 默认 GPT 6 Luna 路由）。"
             "请直接使用内置图像生成工具生成真实图片并保存到指定输出路径；若工具不可用，如实说明原因，禁止伪造占位文件。"
         ),
     },
@@ -76,7 +91,13 @@ def main() -> int:
         choices=["read-only", "workspace-write", "danger-full-access"],
         help="Optional sandbox override (defaults to role's recommended sandbox).",
     )
-    parser.add_argument("--model", default=None, help="Optional model override (-m). Defaults to ~/.codex/config.toml.")
+    parser.add_argument("--model", default=None, help="Optional model override (-m). Defaults to role's model.")
+    parser.add_argument(
+        "--effort",
+        default=None,
+        choices=["low", "medium", "high", "xhigh"],
+        help="Optional reasoning effort override (defaults to role's effort).",
+    )
     parser.add_argument("--output", default=None, help="Optional file path to save Codex's last message (-o).")
     parser.add_argument("--timeout", type=int, default=300, help="Timeout in seconds (default: 300).")
     args = parser.parse_args()
@@ -85,6 +106,9 @@ def main() -> int:
     cwd_path = str(Path(args.cwd).resolve())
     role_spec = ROLE_CONFIG[args.role]
     sandbox = args.sandbox or role_spec["sandbox"]
+    model = args.model if args.model is not None else role_spec["model"]
+    effort = args.effort if args.effort is not None else role_spec["effort"]
+    service_tier = role_spec["service_tier"]
     full_prompt = f"{role_spec['preamble']}\n\n[Task]\n{args.prompt}"
 
     tmp_out: Path | None = None
@@ -106,8 +130,12 @@ def main() -> int:
         "-o",
         out_path,
     ]
-    if args.model:
-        cmd.extend(["-m", args.model])
+    if model:
+        cmd.extend(["-m", model])
+    if effort:
+        cmd.extend(["-c", f'model_reasoning_effort="{effort}"'])
+    if service_tier:
+        cmd.extend(["-c", f'service_tier="{service_tier}"'])
     cmd.append("-")
 
     try:

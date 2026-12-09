@@ -21,13 +21,13 @@
 
 ## 团队分工模式（Team Mode）
 
-| 角色 (`--role`) | 默认沙箱 | 职责定位 |
-| :--- | :--- | :--- |
-| `explorer` | `read-only` | 侦察兵：大型代码库摸底、定位关键路径与线索 |
-| `executor` | `workspace-write` | 执行者：按明确文件归属独立编写代码、补测试 |
-| `reviewer` | `read-only` | 独立审查官：保持客观中立视角检查缺陷与风险 |
-| `expert` | `workspace-write` | 专家顾问：处理复杂架构决策、疑难排错或自动化 |
-| `image` | `workspace-write` | 生图专员：默认调用 `gpt-6-luna` 内置生图工具落盘图片 |
+| 角色 (`--role`) | 模型 / 推理档位 | 默认沙箱 | 职责定位 |
+| :--- | :--- | :--- | :--- |
+| `explorer` | `gpt-6-luna` / `medium` / `fast` | `read-only` | 侦察兵：大型代码库摸底、定位关键路径与线索 |
+| `executor` | `gpt-6-luna` / `xhigh` | `workspace-write` | 施工队：按明确文件归属独立编写代码、补测试 |
+| `reviewer` | `gpt-6.1-sol` / `high` | `read-only` | 质检：保持客观中立视角检查缺陷与风险 |
+| `expert` | 不固定（按需 `--model` 指定） | `workspace-write` | 外援专家：处理复杂架构决策、疑难排错或自动化 |
+| `image` | 默认 GPT 6 Luna 路由 | `workspace-write` | 生图专员：调用内置生图工具生成真实图片并落盘 |
 
 ---
 
@@ -99,7 +99,8 @@ python3 scripts/invoke_codex.py --role reviewer --cwd "/path/to/project" --promp
 | `--role` | 分配的小队角色（`executor` / `explorer` / `reviewer` / `expert` / `image`） | `executor` |
 | `--cwd` | Codex 执行任务的工作根目录 | `.` |
 | `--sandbox` | 可选沙箱覆盖（默认自动匹配对应角色的推荐沙箱） | 按角色自动匹配 |
-| `--model` | 临时覆盖默认模型（不传则使用 `~/.codex/config.toml` 配置，如 `gpt-6-luna`） | 默认配置 |
+| `--model` | 临时覆盖模型（不传则按角色自动匹配；`image` 走默认 GPT 6 Luna 路由） | 按角色自动匹配 |
+| `--effort` | 临时覆盖推理档位（`low` / `medium` / `high` / `xhigh`） | 按角色自动匹配 |
 | `--output` | 指定最终回复保存路径（不传则自动使用临时文件并打印） | 自动临时文件 |
 
 ## 👨‍💻 关于我

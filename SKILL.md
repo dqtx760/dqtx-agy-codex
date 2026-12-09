@@ -12,13 +12,13 @@ license: MIT
 
 按最小化派发原则，一次只派发完成子任务所需的最小角色：
 
-| 角色 (`--role`) | 默认沙箱 | 适用场景 | 职责边界 |
+| 角色 (`--role`) | 模型 / 推理档位 | 默认沙箱 | 适用场景与职责边界 |
 | :--- | :--- | :--- | :--- |
-| `explorer` | `read-only` | 大型代码库摸底、依赖梳理、问题定位 | 只读调研，返回结构化发现，不改文件 |
-| `executor` | `workspace-write` | 目标与文件归属明确的编码、脚本、修复 | 仅修改主控指定的目标文件/目录 |
-| `reviewer` | `read-only` | 独立代码审查、验收检查 | 保持独立视角（不引导预设答案），指出缺陷与风险 |
-| `expert` | `workspace-write` | 复杂架构决策、疑难排错、复杂自动化 | 给出独立方案或直接完成专项攻坚 |
-| `image` | `workspace-write` | 生成配图、封面、插画并保存到指定路径 | 默认使用 Codex 内置生图（`gpt-6-luna`），落盘真实图片 |
+| `explorer` | `gpt-6-luna` / `medium` / `fast` | `read-only` | 侦察兵：大代码库摸底、找文件与符号线索，只读不写 |
+| `executor` | `gpt-6-luna` / `xhigh` | `workspace-write` | 施工队：目标与文件归属明确时独立实现、写代码/测试 |
+| `reviewer` | `gpt-6.1-sol` / `high` | `read-only` | 质检：保持独立视角审查缺陷与风险，默认不改源文件 |
+| `expert` | 不固定（派发时按需 `--model` 指定） | `workspace-write` | 外援专家：复杂架构决策、疑难攻关、复杂自动化 |
+| `image` | 默认 GPT 6 Luna 路由（不额外覆盖） | `workspace-write` | 生图专员：调用内置生图工具生成真实图片并落盘 |
 
 ### 主控必守纪律
 
